@@ -1,0 +1,579 @@
+<title>Digital Bouquet</title>
+<meta name="claude:search" content="Build a bouquet of drawn flowers, leaves, wrapping paper and ribbon, add a polaroid photo and a letter, and preview it opening with falling petals. A digital gift or greeting card maker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Homemade+Apple&family=IM+Fell+English&family=Kalam:wght@400;700&family=Special+Elite&display=swap">
+<style>/* Layout: one phone-sized sheet of linen; bouquet on top, drawers of parts below. */
+:root{--linen:#eee4d2;--kraft:#c9a57b;--ink:#3b2a20;--muted:#6f5b46;--card:#fbf6ea;--stamp:#9d3334;--line:#3b2a2033;
+  --ui:'IM Fell English',Georgia,serif;--script:'Caveat','Kalam',cursive;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#8f7658 repeating-linear-gradient(45deg,#0000 0 3px,#0000000d 3px 4px);color:var(--ink);font:16px/1.45 var(--ui);display:flex;justify-content:center}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--card)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.phone{width:100%;max-width:420px;min-height:100vh;min-height:100dvh;padding:14px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  background:var(--linen) repeating-linear-gradient(0deg,#0000 0 2px,#7a5c3a12 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#7a5c3a10 2px 3px);background-color:var(--linen);position:relative;overflow:hidden}
+@media(min-width:520px){.phone{margin:20px 0;min-height:0;border:10px solid #2b1f17;border-radius:36px;box-shadow:0 20px 50px #0006}}
+h1{font:700 2.3rem/1.1 var(--script);margin:4px 0;text-wrap:balance}
+h2{font:700 1.6rem/1.1 var(--script);margin:26px 0 8px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.92rem}
+.stage{background:#fbf6ea99;border:1px dashed var(--line);border-radius:8px;margin-top:8px}
+.stage svg,.gift svg{display:block;width:100%;height:auto;max-height:52vh;overflow:visible}
+.edit .layer{cursor:grab;touch-action:none}
+.edit .layer.sel{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--stamp))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row>.grow{flex:1}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.tabs button{padding:6px 2px}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.tray button{padding:4px;display:flex;flex-direction:column;align-items:center;font-size:.8rem;text-transform:capitalize;min-width:0}
+.tray svg{width:100%;height:46px}
+.primary{background:var(--stamp);color:#fff8ee;border-color:var(--stamp);width:100%;font-size:1.15rem;min-height:50px}
+label{display:block;font-size:.92rem;color:var(--muted);min-width:0}
+input[type=text],textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.polaroid{background:#fffdf8;padding:12px 12px 10px;box-shadow:0 8px 20px #3b2a2040;width:min(250px,80%);margin:14px auto;transform:rotate(-2.5deg);text-align:center}
+.polaroid .pic{aspect-ratio:1;background:#ded3bf;display:grid;place-items:center;overflow:hidden}
+.polaroid img{width:100%;height:100%;object-fit:cover;display:block}
+.polaroid .cap{font:500 1.35rem var(--script);min-height:1.5em;margin-top:6px;overflow-wrap:anywhere;color:#3b2a20}
+.sheet{width:100%;min-height:230px;padding:30px 20px 24px 26px;border-radius:3px;box-shadow:0 6px 18px #3b2a2033;white-space:pre-wrap;overflow-wrap:anywhere;color:#26304f;line-height:30px!important;border:0}
+textarea.sheet{resize:vertical;display:block}
+.sheet.notebook{background:#fffdf6 linear-gradient(90deg,#0000 17px,#d97c7c88 17px 18px,#0000 18px),#fffdf6 repeating-linear-gradient(#0000 0 29px,#8fb3d177 29px 30px);background-attachment:local;background-blend-mode:multiply}
+.sheet.inland{background:#cfe2ea;border:2px dashed #5e8ca3;color:#1d3557}
+.sheet.airmail{border:10px solid transparent;background:linear-gradient(#fbf8f0,#fbf8f0) padding-box,repeating-linear-gradient(135deg,#c23b3b 0 12px,#fbf8f0 12px 20px,#2d5fa4 20px 32px,#fbf8f0 32px 40px) border-box}
+.sheet.brown{background:#bd9366 repeating-linear-gradient(105deg,#0000 0 5px,#00000009 5px 6px);color:#2a1a0e}
+.f-hand{font:500 23px 'Caveat','Kalam',cursive}
+.f-ink{font:16px 'Homemade Apple','Kalam',cursive}
+.f-type{font:16px 'Special Elite','Courier New',monospace}
+.f-book{font:19px 'IM Fell English','Kalam',Georgia,serif}
+.f-hindi{font:19px 'Kalam','Noto Sans Devanagari',sans-serif}
+.modal{position:fixed;inset:0;background:#1f150eaa;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.box{background:var(--card);width:100%;max-width:420px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+.box img{max-width:100%;max-height:55vh;margin:auto}
+.btn{display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:40px;color:var(--ink);text-decoration:none}
+.receiver{text-align:center}
+.badge{text-align:left}
+.badge span{display:inline-block;font-size:.8rem;border:1px dashed var(--stamp);color:var(--stamp);border-radius:99px;padding:3px 10px}
+.overlay{position:fixed;inset:0;z-index:20;overflow:auto;display:flex;justify-content:center;background:#2b1f17ee}
+.gift{display:block;width:100%;background:none;border:0;padding:0;margin-top:16px}
+.gift:not(.open) svg{transform:scale(.78) rotate(-4deg)}
+.gift svg{transition:transform .8s}
+.gift:not(.open) .layer[data-kind=flowers] .bloom,.gift:not(.open) .layer[data-kind=leaves] .bloom{transform:scale(.3) translateY(60px)}
+.gift .bloom{transition:transform .9s cubic-bezier(.2,1.4,.4,1) var(--d)}
+.petal{position:absolute;top:-20px;width:12px;height:17px;border-radius:80% 0 80% 0;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg)}}
+.reveal{animation:rise .8s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+.note{background:#f4d98a;padding:8px 10px;border-radius:6px;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main class="phone" id="app"></main>
+<script>window.BOUQUET_DEMO=true</script>
+<script>/* Data model and validation, used by both the browser and the server. */
+(function (root) {
+  const FLOWERS = ['rose', 'marigold', 'lotus', 'daisy', 'tulip', 'jasmine', 'sunflower', 'lavender'];
+  const LEAVES = ['fern', 'mango', 'eucalyptus', 'monstera'];
+  const PAPERS = ['none', 'kraft', 'newsprint', 'blush', 'indigo', 'sage'];
+  const RIBBONS = ['none', 'red', 'mustard', 'ivory', 'teal', 'jute'];
+  const FONTS = ['hand', 'ink', 'type', 'book', 'hindi'];
+  const SHEETS = ['notebook', 'inland', 'airmail', 'brown'];
+  const TTL_HOURS = [24, 48]; // first is the default
+  const num = (v, lo, hi, d) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d;
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const pick = (v, list, d) => list.includes(v) ? v : d;
+  const items = (a, types, max) => (Array.isArray(a) ? a : []).slice(0, max)
+    .filter(i => i && types.includes(i.type))
+    .map(i => ({ type: i.type, x: num(i.x, 0, 360, 180), y: num(i.y, 0, 420, 150), r: num(i.r, -180, 180, 0), s: num(i.s, 0.5, 1.8, 1) }));
+  const spot = (p, d) => ({ x: num(p && p.x, 0, 360, d.x), y: num(p && p.y, 0, 420, d.y) });
+  const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+
+  function normalize(b) {
+    b = b || {};
+    return {
+      to: str(b.to, 40), from: str(b.from, 40),
+      flowers: items(b.flowers, FLOWERS, 20), leaves: items(b.leaves, LEAVES, 12),
+      paper: pick(b.paper, PAPERS, 'none'), ribbon: pick(b.ribbon, RIBBONS, 'none'),
+      paperAt: spot(b.paperAt, { x: 180, y: 270 }), ribbonAt: spot(b.ribbonAt, { x: 180, y: 320 }),
+      photo: typeof b.photo === 'string' && b.photo.length < 900000 && PHOTO.test(b.photo) ? b.photo : '',
+      caption: str(b.caption, 60), letter: str(b.letter, 1200),
+      font: pick(b.font, FONTS, 'hand'), sheet: pick(b.sheet, SHEETS, 'notebook')
+    };
+  }
+  const api = { FLOWERS, LEAVES, PAPERS, RIBBONS, FONTS, SHEETS, TTL_HOURS, normalize };
+  if (typeof module !== 'undefined') module.exports = api; else root.Shared = api;
+})(this);
+</script>
+<script>/* All artwork is drawn here as SVG. Each shape is centred on 0,0. */
+(function () {
+  const ring = (n, f) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${i * 360 / n})">${f(i)}</g>`).join('');
+  const petal = (rx, ry, cy, fill) => `<ellipse cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+  const stem = '<path d="M0 8 Q6 70 0 135" stroke="#5c7143" stroke-width="4" fill="none" stroke-linecap="round"/>';
+
+  const flower = {
+    rose: () => ring(6, () => petal(17, 19, -16, '#b3263e')) + ring(5, () => petal(12, 14, -9, '#cf3f55')) +
+      '<circle r="11" fill="#e0606f"/><path d="M-6 1c0-9 13-9 12 0c-1 7-10 6-8 0c1-3 5-2 4 1" fill="none" stroke="#8e1c30" stroke-width="2" stroke-linecap="round"/>',
+    marigold: () => ring(16, () => petal(7, 11, -23, '#e8860c')) + ring(13, () => petal(7, 10, -15, '#f4a21a')) + ring(9, () => petal(6, 8, -8, '#ffbe2e')) + '<circle r="7" fill="#d9760a"/>',
+    lotus: () => [-72, 72, -48, 48, -24, 24, 0].map(a => `<path transform="rotate(${a})" d="M0 8C-19-8-13-32 0-44C13-32 19-8 0 8Z" fill="${Math.abs(a) > 30 ? '#e58aac' : '#f6b8cc'}" stroke="#c9648a" stroke-width="1"/>`).join('') + '<ellipse cy="8" rx="12" ry="6" fill="#f2c14e"/>',
+    daisy: () => ring(14, () => petal(6, 17, -20, '#fffaf0').replace('/>', ' stroke="#d8cdb4"/>')) + '<circle r="11" fill="#f0b323"/>',
+    tulip: () => '<path d="M-26-22Q-30 16 0 18Q30 16 26-22L13-8L0-34L-13-8Z" fill="#d9486e"/><path d="M0-34Q-20-6 0 18Q20-6 0-34Z" fill="#ec6c8c"/>',
+    jasmine: () => [[-16, -8], [14, -15], [2, 10], [-4, -28], [20, 9]].map(([x, y]) => `<g transform="translate(${x} ${y})">${ring(5, () => petal(5, 9, -8, '#fffdf6').replace('/>', ' stroke="#d9d2bd"/>'))}<circle r="3" fill="#e9c94a"/></g>`).join(''),
+    sunflower: () => ring(18, () => '<path d="M0-12Q-8-28 0-42Q8-28 0-12Z" fill="#f6b800"/>') + '<circle r="18" fill="#5d3a1a"/><circle r="12" fill="#412710"/>',
+    lavender: () => '<path d="M0 10V-46" stroke="#5c7143" stroke-width="3"/>' + Array.from({ length: 8 }, (_, i) => `<ellipse cx="${(i % 2 ? 6 : -6) * (1 - i / 12)}" cy="${6 - i * 7}" rx="${8 - i * .5}" ry="6" fill="${i % 2 ? '#8b6fb3' : '#a68bcb'}"/>`).join('')
+  };
+
+  const leafShape = (w, h, fill) => `<path d="M0 ${h}C${-w} ${h / 2} ${-w} ${-h / 2} 0 ${-h}C${w} ${-h / 2} ${w} ${h / 2} 0 ${h}Z" fill="${fill}"/><path d="M0 ${h}V${-h * .7}" stroke="#ffffff66" stroke-width="1.5" fill="none"/>`;
+  const leaf = {
+    mango: () => leafShape(30, 62, '#4f7a3a'),
+    fern: () => '<path d="M0 65Q4 0 0-65" stroke="#4d6b35" stroke-width="3" fill="none"/>' + Array.from({ length: 9 }, (_, i) => { const y = 45 - i * 13, l = 27 - i * 2; return `<path d="M0 ${y}q${-l * .6} -2 ${-l} -14q${l * .7} 0 ${l} 8M0 ${y}q${l * .6} -2 ${l} -14q${-l * .7} 0 ${-l} 8" fill="#678c45"/>`; }).join(''),
+    eucalyptus: () => '<path d="M0 65Q-6 0 2-62" stroke="#6f7d6a" stroke-width="3" fill="none"/>' + Array.from({ length: 8 }, (_, i) => `<circle cx="${i % 2 ? 12 : -13}" cy="${44 - i * 15}" r="${13 - i * .7}" fill="#8aa89a"/>`).join(''),
+    monstera: () => '<path d="M0 55C-55 40-55-35 0-55C55-35 55 40 0 55Z" fill="#2f5d45"/><path d="M0 55V-42M0 20L-30 5M0 20L30 5M0-10L-26-24M0-10L26-24" stroke="#cfe0c3" stroke-width="2.5" fill="none"/>'
+  };
+
+  const PAPER = { kraft: ['#c49a6c', '#b0855a'], newsprint: ['#e6e0d1', '#d3ccbb'], blush: ['#ebb9b4', '#dba29d'], indigo: ['#3d4a75', '#303b60'], sage: ['#a8b89a', '#93a584'] };
+  const RIBBON = { red: '#a92f34', mustard: '#d49a1f', ivory: '#f3ead6', teal: '#2f7371', jute: '#8d6b45' };
+
+  // back sheet and front fold are separate so stems sit between them
+  const paperBack = k => `<path d="M-132-105L-70-78L0-112L70-78L132-105L45 130H-45Z" fill="${PAPER[k][1]}"/>`;
+  const paperFront = k => {
+    let print = '';
+    if (k === 'newsprint') print = Array.from({ length: 10 }, (_, i) => `<path d="M${-58 + i * 2} ${-8 + i * 13}H${58 - i * 2}" stroke="#8a8373" stroke-width="3" stroke-dasharray="14 4 8 4 20 5"/>`).join('');
+    return `<path d="M-112-55Q-30 5 30 0Q75-8 112-55L42 135Q0 145-42 135Z" fill="${PAPER[k][0]}"/>${print}<path d="M-112-55Q-30 5 30 0L-42 135Z" fill="#00000014"/>`;
+  };
+  const ribbon = k => { const c = RIBBON[k]; return `<g stroke="#00000033" fill="${c}"><path d="M-48-7Q0 6 48-7V8Q0 21-48 8Z"/><path d="M-5 8L-30 62L-18 58L-13 69L5 10Z"/><path d="M5 8L24 66L31 56L42 60L14 8Z"/><path d="M0 5C-20-28-52-18-40 2C-32 16-12 12 0 5Z"/><path d="M0 5C20-28 52-18 40 2C32 16 12 12 0 5Z"/><ellipse cy="5" rx="9" ry="10"/></g>`; };
+
+  const layer = (kind, i, o, inner) => `<g class="layer" data-kind="${kind}" data-i="${i}" transform="translate(${o.x} ${o.y}) rotate(${o.r || 0}) scale(${o.s || 1})"><g class="bloom" style="--d:${(Math.max(i, 0) % 8) * .07}s">${inner}</g></g>`;
+
+  function bouquet(b) {
+    const p = b.paper !== 'none', r = b.ribbon !== 'none';
+    const empty = !p && !r && !b.flowers.length && !b.leaves.length;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420">` +
+      (p ? layer('paper', 0, b.paperAt, paperBack(b.paper)) : '') +
+      b.leaves.map((l, i) => layer('leaves', i, l, leaf[l.type]())).join('') +
+      b.flowers.map((f, i) => layer('flowers', i, f, stem + flower[f.type]())).join('') +
+      (p ? layer('paper', 1, b.paperAt, paperFront(b.paper)) : '') +
+      (r ? layer('ribbon', 0, b.ribbonAt, ribbon(b.ribbon)) : '') +
+      (empty ? '<text x="180" y="200" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#7a6650">An empty table. Pick a flower.</text>' : '') +
+      '</svg>';
+  }
+  const icon = inner => `<svg viewBox="-55 -68 110 136" aria-hidden="true">${inner}</svg>`;
+  window.Art = {
+    bouquet, PAPER, RIBBON,
+    thumb: {
+      flowers: k => `<svg viewBox="-46 -48 92 92" aria-hidden="true">${flower[k]()}</svg>`,
+      leaves: k => icon(leaf[k]()),
+      paper: k => k === 'none' ? icon('<path d="M-28-28L28 28M28-28L-28 28" stroke="#8a765c" stroke-width="6"/>') : `<svg viewBox="-135 -120 270 270" aria-hidden="true">${paperBack(k)}${paperFront(k)}</svg>`,
+      ribbon: k => k === 'none' ? icon('<path d="M-28-28L28 28M28-28L-28 28" stroke="#8a765c" stroke-width="6"/>') : `<svg viewBox="-52 -30 104 104" aria-hidden="true">${ribbon(k)}</svg>`
+    }
+  };
+})();
+</script>
+<script>(function () {
+  const S = window.Shared, A = window.Art, DEMO = !!window.BOUQUET_DEMO;
+  const app = document.getElementById('app');
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem('bouquet-draft')); } catch { return null; } },
+    set(v) { try { localStorage.setItem('bouquet-draft', JSON.stringify(v)); } catch { /* draft just is not kept */ } }
+  };
+  const at = (type, x, y, r = 0, s = 1) => ({ type, x, y, r, s });
+  const starter = () => S.normalize({
+    flowers: [at('rose', 180, 140), at('marigold', 122, 180, -18), at('daisy', 238, 178, 18), at('jasmine', 225, 112, 12), at('lavender', 128, 118, -22)],
+    leaves: [at('fern', 95, 160, -40), at('mango', 265, 160, 40), at('eucalyptus', 180, 100)],
+    paper: 'kraft', ribbon: 'red'
+  });
+  const saved = store.get();
+  let state = saved ? S.normalize(saved) : starter();
+  let tab = 'flowers', sel = null; // sel = {kind, i}
+  let ttl = S.TTL_HOURS[0];
+
+  const CHIPS = {
+    'I love you': ['I love you.\n\nMore than I say out loud, and on the quiet days too.', 'मैं तुमसे प्यार करता हूँ।\n\nजितना कह पाता हूँ, उससे कहीं ज़्यादा।'],
+    'I miss you': ['I miss you.\n\nSomething small happened today and I wanted to tell you first.', 'तुम्हारी बहुत याद आती है।\n\nआज कुछ हुआ, और सबसे पहले तुम्हें बताने का मन हुआ।'],
+    'I am sorry': ['I am sorry.\n\nI got it wrong, and I would like to make it right.', 'मुझे माफ़ कर दो।\n\nमुझसे गलती हुई, और मैं उसे सुधारना चाहता हूँ।'],
+    'Thank you': ['Thank you.\n\nYou showed up when it mattered. I have not forgotten.', 'धन्यवाद।\n\nज़रूरत के समय आप साथ थे। यह मुझे हमेशा याद रहेगा।'],
+    'For Maa': ['Maa,\n\nYou asked if I had eaten a thousand times. I am only now hearing how much love was in it.', 'माँ,\n\nतुमने हज़ार बार पूछा कि खाना खाया या नहीं। उसमें कितना प्यार था, अब समझ आता है।'],
+    'For a friend': ['Hey you,\n\nThanks for the long calls, the bad jokes and for staying.', 'यार,\n\nलंबी बातों, बेकार चुटकुलों और साथ निभाने के लिए शुक्रिया।']
+  };
+  const FONT_NAMES = { hand: 'Handwritten', ink: 'Ink pen', type: 'Typewriter', book: 'Old book', hindi: 'हिन्दी' };
+  const SHEET_NAMES = { notebook: 'Notebook', inland: 'Inland letter', airmail: 'Airmail', brown: 'Brown paper' };
+  const listOf = { flowers: S.FLOWERS, leaves: S.LEAVES, paper: S.PAPERS, ribbon: S.RIBBONS };
+  const chooser = (obj, key) => Object.entries(obj).map(([k, v]) => `<button data-${key}="${k}">${v}</button>`).join('');
+
+  /* ---------- builder ---------- */
+  function builder() {
+    document.title = 'Digital Bouquet';
+    app.innerHTML = `
+      ${DEMO ? '<p class="note">Preview copy. Sending links needs the hosted app; everything else works.</p>' : ''}
+      <h1>Digital Bouquet</h1>
+      <p class="muted">Tap a flower to add it. Drag anything to move it.</p>
+      <div class="stage edit" id="stage"></div>
+      <div class="row" id="tools"></div>
+      <div class="tabs" role="tablist">${['flowers', 'leaves', 'paper', 'ribbon'].map(t => `<button role="tab" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
+      <div class="tray" id="tray"></div>
+      <div class="row"><button id="empty">Start with an empty bouquet</button><button id="undo" hidden>Undo</button></div>
+      <h2>A photo</h2>
+      <div class="polaroid"><div class="pic" id="pic"></div><div class="cap" id="cap"></div></div>
+      <div class="row"><label class="btn grow">Choose a photo<input type="file" accept="image/*" id="file" hidden></label><button id="nophoto">Remove</button></div>
+      <p class="muted" id="photoMsg" role="status"></p>
+      <label>Caption<input type="text" id="caption" maxlength="60"></label>
+      <h2>A letter</h2>
+      <div class="row">${Object.keys(CHIPS).map(c => `<button data-chip="${c}">${c}</button>`).join('')}</div>
+      <div class="row">${chooser(FONT_NAMES, 'font')}</div>
+      <div class="row">${chooser(SHEET_NAMES, 'sheet')}</div>
+      <textarea id="letter" maxlength="1200" rows="8" aria-label="Your letter" placeholder="Write here…"></textarea>
+      <div class="pair" style="margin:14px 0"><label>To<input type="text" id="to" maxlength="40"></label><label>From<input type="text" id="from" maxlength="40"></label></div>
+      <label style="margin-bottom:12px">Link expires after
+        <select id="ttl">${S.TTL_HOURS.map(h => `<option value="${h}">${h} hours</option>`).join('')}</select></label>
+      <button class="primary" id="tie">Tie it and send</button>`;
+    for (const id of ['caption', 'letter', 'to', 'from']) {
+      const el = $('#' + id);
+      el.value = state[id];
+      el.oninput = () => { state[id] = el.value; if (id === 'caption') $('#cap').textContent = el.value; store.set(state); };
+    }
+    $('#ttl').value = ttl;
+    $('#ttl').onchange = e => { ttl = +e.target.value; };
+    app.onclick = onClick;
+    $('#file').onchange = onPhoto;
+    wireDrag($('#stage'));
+    paint();
+  }
+
+  let undo = null;
+  function remember() { undo = JSON.stringify(state); $('#undo').hidden = false; }
+
+  function paint() {
+    drawStage();
+    const arr = sel && (sel.kind === 'flowers' || sel.kind === 'leaves');
+    $('#tools').innerHTML = arr ? `<span class="muted grow">Tap another to swap it</span>
+      <button data-act="smaller" aria-label="Smaller">−</button><button data-act="bigger" aria-label="Bigger">+</button>
+      <button data-act="turn" aria-label="Rotate">↻</button><button data-act="front">Front</button><button data-act="remove">Remove</button><button data-act="done">Done</button>` : '';
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+    const current = arr && sel.kind === tab ? state[tab][sel.i].type : (tab === 'paper' || tab === 'ribbon') ? state[tab] : '';
+    $('#tray').innerHTML = listOf[tab].map(k => `<button data-pick="${k}" aria-pressed="${k === current}">${A.thumb[tab](k)}<span>${k}</span></button>`).join('');
+    document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === state.font));
+    document.querySelectorAll('[data-sheet]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sheet === state.sheet));
+    $('#letter').className = `sheet ${state.sheet} f-${state.font}`;
+    $('#pic').innerHTML = state.photo ? '<img alt="Your photo">' : '<span class="muted">Your photo</span>';
+    if (state.photo) $('#pic img').src = state.photo;
+    $('#cap').textContent = state.caption;
+    $('#nophoto').disabled = !state.photo;
+    store.set(state);
+  }
+  function drawStage() {
+    const stage = $('#stage');
+    stage.innerHTML = A.bouquet(state);
+    stage.querySelectorAll('.layer').forEach(g => {
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      const k = g.dataset.kind;
+      g.setAttribute('aria-label', k === 'flowers' || k === 'leaves' ? state[k][g.dataset.i].type : k);
+      if (sel && sel.kind === k && (k === 'paper' || k === 'ribbon' || sel.i === +g.dataset.i)) g.classList.add('sel');
+    });
+  }
+
+  const target = s => s.kind === 'paper' ? state.paperAt : s.kind === 'ribbon' ? state.ribbonAt : state[s.kind][s.i];
+  const select = (kind, i) => { sel = { kind, i }; tab = kind; };
+
+  function wireDrag(stage) {
+    let drag = null;
+    const point = e => {
+      const svg = $('svg', stage), p = svg.createSVGPoint();
+      p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(svg.getScreenCTM().inverse());
+    };
+    stage.onpointerdown = e => {
+      const g = e.target.closest('.layer');
+      if (!g) { sel = null; return paint(); }
+      const s = { kind: g.dataset.kind, i: +g.dataset.i };
+      const was = sel && sel.kind === s.kind && sel.i === s.i;
+      const p = point(e), o = target(s);
+      select(s.kind, s.i);
+      drag = { s, was, dx: o.x - p.x, dy: o.y - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+      stage.setPointerCapture(e.pointerId);
+      drawStage();
+    };
+    stage.onpointermove = e => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+      drag.moved = true;
+      const p = point(e), o = target(drag.s);
+      o.x = Math.round(Math.min(340, Math.max(20, p.x + drag.dx)));
+      o.y = Math.round(Math.min(400, Math.max(20, p.y + drag.dy)));
+      drawStage();
+    };
+    stage.onpointerup = stage.onpointercancel = () => {
+      if (!drag) return;
+      if (drag.was && !drag.moved) sel = null;
+      drag = null;
+      paint();
+    };
+    stage.onkeydown = e => {
+      const g = e.target.closest('.layer');
+      if (!g) return;
+      const s = { kind: g.dataset.kind, i: +g.dataset.i };
+      const move = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key];
+      if (!move && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      select(s.kind, s.i);
+      if (move) { const o = target(s); o.x += move[0]; o.y += move[1]; state = S.normalize(state); }
+      paint();
+      const again = $(`.layer[data-kind="${s.kind}"][data-i="${s.i}"]`, stage);
+      if (again) again.focus();
+    };
+  }
+
+  function pickPart(k) {
+    if (tab === 'paper' || tab === 'ribbon') { remember(); state[tab] = k; return; }
+    const list = state[tab];
+    if (sel && sel.kind === tab) { remember(); list[sel.i].type = k; return; }
+    const max = tab === 'flowers' ? 20 : 12;
+    if (list.length >= max) return;
+    remember();
+    const n = list.length, side = n % 2 ? 1 : -1, step = Math.ceil(n / 2) % 4;
+    list.push(at(k, 180 + side * step * 30, (tab === 'flowers' ? 130 : 155) + (n % 3) * 22, side * step * (tab === 'flowers' ? 9 : 20)));
+  }
+
+  function onClick(e) {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.tab) { tab = d.tab; sel = null; }
+    else if (d.pick) pickPart(d.pick);
+    else if (d.font) state.font = d.font;
+    else if (d.sheet) state.sheet = d.sheet;
+    else if (d.chip) { remember(); state.letter = CHIPS[d.chip][state.font === 'hindi' ? 1 : 0]; $('#letter').value = state.letter; }
+    else if (d.act) {
+      if (d.act === 'done') sel = null;
+      else if (sel) {
+        remember();
+        const list = state[sel.kind], o = list[sel.i];
+        if (d.act === 'remove') { list.splice(sel.i, 1); sel = null; }
+        if (d.act === 'bigger') o.s = Math.min(1.8, o.s + .1);
+        if (d.act === 'smaller') o.s = Math.max(.5, o.s - .1);
+        if (d.act === 'turn') o.r = o.r >= 165 ? -180 : o.r + 15;
+        if (d.act === 'front') { list.push(list.splice(sel.i, 1)[0]); sel.i = list.length - 1; }
+      }
+    }
+    else if (b.id === 'empty') { remember(); Object.assign(state, { flowers: [], leaves: [], paper: 'none', ribbon: 'none', paperAt: { x: 180, y: 270 }, ribbonAt: { x: 180, y: 320 } }); sel = null; }
+    else if (b.id === 'undo' && undo) { state = S.normalize(JSON.parse(undo)); undo = null; b.hidden = true; sel = null; for (const id of ['caption', 'letter', 'to', 'from']) $('#' + id).value = state[id]; }
+    else if (b.id === 'nophoto') { state.photo = ''; $('#file').value = ''; }
+    else if (b.id === 'tie') return shareModal();
+    else return;
+    paint();
+  }
+
+  async function onPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    try {
+      img.src = url;
+      await img.decode();
+      const side = Math.min(img.width, img.height), c = document.createElement('canvas');
+      c.width = c.height = Math.min(800, side);
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, c.width, c.height);
+      state.photo = c.toDataURL('image/jpeg', .82);
+      $('#photoMsg').textContent = 'Photo added, cropped to a square.';
+    } catch { $('#photoMsg').textContent = 'That file could not be opened. Try a JPG or PNG.'; }
+    URL.revokeObjectURL(url);
+    paint();
+  }
+
+  /* ---------- share ---------- */
+  function modal(html) {
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = `<div class="box" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+    const back = document.activeElement;
+    m.close = () => { m.remove(); if (back && back.focus) back.focus(); };
+    m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.close(); });
+    m.addEventListener('keydown', e => { if (e.key === 'Escape') m.close(); });
+    document.body.append(m);
+    m.firstChild.focus();
+    return m;
+  }
+
+  let sent = null; // avoids saving the same bouquet twice within five minutes
+  async function makeLink() {
+    const json = JSON.stringify({ ...S.normalize(state), ttlHours: ttl });
+    if (sent && sent.json === json && Date.now() - sent.at < 5 * 60e3) return sent;
+    const res = await fetch('/api/bouquets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || 'Could not save the bouquet.');
+    sent = { json, at: Date.now(), link: location.origin + '/b/' + out.id, expiresAt: out.expiresAt };
+    return sent;
+  }
+
+  function shareModal() {
+    const m = modal(`<h1>Tied and ready</h1><p class="muted" id="until">Anyone with the link can open it for ${ttl} hours.</p>
+      <div id="links" style="display:grid;gap:8px"><p class="muted" id="msg" role="status">${DEMO ? 'Links are off in this preview copy.' : 'Making your link…'}</p></div>
+      <button data-do="preview">Preview as receiver</button><button data-do="picture">Save as a picture</button><button data-close>Keep editing</button>`);
+    const links = $('#links', m);
+    if (!DEMO) makeLink().then(({ link, expiresAt }) => {
+      const until = new Date(expiresAt).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      $('#until', m).textContent = `Anyone with the link can open it until ${until}.`;
+      const text = `${state.from || 'Someone'} sent you a bouquet 💐 Open it before ${until}: ${link}`;
+      links.innerHTML = `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Send on WhatsApp</a>
+        <button data-do="copy">Copy link</button><input type="text" readonly aria-label="Bouquet link">`;
+      $('input', links).value = link;
+    }).catch(err => { $('#msg', m).textContent = err.message + ' Close this and try again.'; });
+    else links.insertAdjacentHTML('afterbegin', '<button disabled>Send on WhatsApp</button><button disabled>Copy link</button>');
+    m.addEventListener('click', async e => {
+      const b = e.target.closest('[data-do]');
+      if (!b) return;
+      if (b.dataset.do === 'copy') {
+        const input = $('input', links);
+        try { await navigator.clipboard.writeText(input.value); b.textContent = 'Link copied'; }
+        catch { input.select(); b.textContent = 'Press and hold the link to copy'; }
+      }
+      if (b.dataset.do === 'preview') { m.close(); preview(); }
+      if (b.dataset.do === 'picture') {
+        b.disabled = true;
+        try { showPicture(await picture()); } catch { b.textContent = 'Could not make the picture'; }
+        b.disabled = false;
+      }
+    });
+  }
+
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  async function picture() {
+    const c = document.createElement('canvas'), W = 1080, H = state.photo ? 1920 : 1500;
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = '#eee4d2'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#7a5c3a18';
+    for (let y = 0; y < H; y += 6) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+    x.fillStyle = '#3b2a20'; x.textAlign = 'center';
+    x.font = '700 72px Caveat, Kalam, cursive';
+    x.fillText(`For ${state.to || 'you'}, from ${state.from || 'someone'}`, W / 2, 120, W - 80);
+    const svg = A.bouquet(state).replace('width="360" height="420"', 'width="1008" height="1176"');
+    x.drawImage(await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), 36, 170);
+    if (state.photo) {
+      x.fillStyle = '#fffdf8'; x.fillRect(290, 1350, 500, 530);
+      x.drawImage(await load(state.photo), 315, 1375, 450, 420);
+      x.fillStyle = '#3b2a20'; x.font = '500 48px Caveat, Kalam, cursive';
+      x.fillText(state.caption, W / 2, 1852, 460);
+    }
+    return c.toDataURL('image/png');
+  }
+  function showPicture(url) {
+    const m = modal(`<img alt="Your bouquet as a picture"><p class="muted">Press and hold the picture to save it.</p>${DEMO ? '' : '<a class="btn" download="bouquet.png">Download</a>'}<button data-close>Close</button>`);
+    $('img', m).src = url;
+    if (!DEMO) $('a', m).href = url;
+  }
+
+  /* ---------- music: a slow pentatonic tune made in the browser, no audio file ---------- */
+  let audio = null;
+  function music(on) {
+    if (audio) { clearInterval(audio.timer); audio.ctx.close(); audio = null; }
+    if (!on) return false;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    const ctx = new Ctx(), notes = [261.6, 293.7, 329.6, 392, 440, 523.3], tune = [0, 2, 3, 4, 3, 2, 1, 0, 3, 5, 4, 2];
+    let n = 0;
+    const play = () => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'triangle'; o.frequency.value = notes[tune[n++ % tune.length]];
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .04); g.gain.exponentialRampToValueAtTime(.001, t + 1.6);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.7);
+    };
+    ctx.resume(); play();
+    audio = { ctx, timer: setInterval(play, 650) };
+    return true;
+  }
+
+  /* ---------- receiver ---------- */
+  const WORDS = {
+    en: { head: (t, f) => `For ${t || 'you'}, from ${f || 'someone'}`, tap: 'Tap the bouquet to open it', read: 'Read the letter', music: 'Music', on: 'on', off: 'off', lang: 'हिन्दी', left: (h, m) => h ? `${h}h ${m}m left` : `${m}m left`, gone: 'This bouquet has expired', goneText: 'Ask the sender for a new one.', back: 'Back to the bouquet', make: 'Make your own bouquet', close: 'Close preview' },
+    hi: { head: (t, f) => `प्रिय ${t || 'आप'}, ${f || 'किसी'} की ओर से`, tap: 'खोलने के लिए गुलदस्ते को छुएँ', read: 'चिट्ठी पढ़ें', music: 'संगीत', on: 'चालू', off: 'बंद', lang: 'English', left: (h, m) => h ? `${h} घंटे ${m} मिनट बाकी` : `${m} मिनट बाकी`, gone: 'इस गुलदस्ते का समय समाप्त हो गया है', goneText: 'भेजने वाले से नया गुलदस्ता माँगें।', back: 'गुलदस्ते पर लौटें', make: 'अपना गुलदस्ता बनाएँ', close: 'पूर्वावलोकन बंद करें' }
+  };
+  function expiredView(el, lang) {
+    const w = WORDS[lang];
+    el.onclick = null;
+    el.classList.add('receiver');
+    el.innerHTML = `<h1>${w.gone}</h1><p>${w.goneText}</p><p><a class="btn" href="/">${w.make}</a></p>`;
+  }
+  function receiver(el, data, onClose, deadline) {
+    let lang = data.font === 'hindi' ? 'hi' : 'en', opened = false, playing = false;
+    el.classList.add('receiver');
+    el.innerHTML = `<div class="row" style="justify-content:flex-end"><span class="badge grow"><span id="left"></span></span><button id="music"></button><button id="lang"></button></div>
+      <h1 id="head"></h1>
+      <section id="front"><button class="gift" id="gift">${A.bouquet(data)}</button><p class="muted" id="hint" role="status"></p><button class="primary" id="read" hidden></button></section>
+      <section id="inside" class="reveal" hidden>
+        <div class="polaroid" ${data.photo ? '' : 'hidden'}><div class="pic"><img alt=""></div><div class="cap"></div></div>
+        <div class="sheet ${data.sheet} f-${data.font}" id="text" style="text-align:left;margin:16px 0"></div>
+        <button id="back"></button></section>
+      <div class="row" style="justify-content:center;margin-top:20px">${onClose ? '<button id="close"></button>' : '<a class="btn" style="padding:0 14px" href="/" id="make"></a>'}</div>`;
+    if (data.photo) { $('img', el).src = data.photo; $('img', el).alt = data.caption || 'Photo'; }
+    $('.cap', el).textContent = data.caption;
+    $('#text', el).textContent = data.letter || '…';
+    const tick = () => {
+      const ms = deadline - Date.now();
+      if (!onClose && ms <= 0) { clearInterval(timer); music(false); return expiredView(el, lang); }
+      const mins = Math.max(1, Math.ceil(ms / 60e3));
+      $('#left', el).textContent = WORDS[lang].left(Math.floor(mins / 60), mins % 60);
+    };
+    let timer;
+    const words = () => {
+      const w = WORDS[lang];
+      $('#head', el).textContent = w.head(data.to, data.from);
+      $('#music', el).textContent = `${w.music}: ${playing ? w.on : w.off}`;
+      $('#music', el).setAttribute('aria-pressed', playing);
+      $('#lang', el).textContent = w.lang;
+      $('#hint', el).textContent = opened ? '' : w.tap;
+      $('#gift', el).setAttribute('aria-label', w.tap);
+      $('#read', el).textContent = w.read;
+      $('#back', el).textContent = w.back;
+      const last = $(onClose ? '#close' : '#make', el);
+      last.textContent = onClose ? w.close : w.make;
+      tick();
+    };
+    el.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.id === 'music') playing = music(!playing);
+      if (b.id === 'lang') lang = lang === 'en' ? 'hi' : 'en';
+      if (b.id === 'gift' && !opened) { opened = true; b.classList.add('open'); $('#read', el).hidden = false; petals(el); }
+      if (b.id === 'read' || b.id === 'back') { $('#front', el).hidden = b.id === 'read'; $('#inside', el).hidden = b.id === 'back'; }
+      if (b.id === 'close') { music(false); onClose(); return; }
+      if (!onClose && Date.now() >= deadline) return tick();
+      words();
+    };
+    words();
+    if (!onClose) {
+      timer = setInterval(tick, 1000);
+      // phones pause timers in the background, so check again on return
+      document.addEventListener('visibilitychange', () => { if ($('#left', el)) tick(); });
+    }
+  }
+  function petals(el) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#cf3f55', '#f4a21a', '#f6b8cc', '#fffaf0', '#a68bcb'];
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('i');
+      p.className = 'petal';
+      p.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % 5]};--dx:${Math.random() * 120 - 60}px;animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 1.5}s`;
+      p.onanimationend = () => p.remove();
+      el.append(p);
+    }
+  }
+  function preview() {
+    const o = document.createElement('div'), page = document.createElement('div');
+    o.className = 'overlay'; page.className = 'phone';
+    o.append(page); document.body.append(o);
+    document.body.style.overflow = 'hidden';
+    receiver(page, S.normalize(state), () => { o.remove(); document.body.style.overflow = ''; }, Date.now() + ttl * 3600e3);
+  }
+
+  /* ---------- routes ---------- */
+  const route = !DEMO && location.pathname.match(/^\/b\/([A-Za-z0-9_-]+)$/);
+  if (!route) return builder();
+  app.innerHTML = '<p role="status">Fetching your bouquet…</p>';
+  fetch('/api/bouquets/' + route[1])
+    .then(r => { if (!r.ok) throw r.status; return r.json(); })
+    .then(d => receiver(app, S.normalize(d), null, Date.now() + d.msLeft))
+    .catch(s => { if (s === 410) return expiredView(app, 'en'); app.innerHTML = `<h1>${s === 404 ? 'No bouquet here' : 'Could not load'}</h1><p>${s === 404 ? 'Check the link, or ask the sender for it again.' : 'Check your connection and reload.'}</p><p><a class="btn" href="/">Make a bouquet</a></p>`; });
+})();
+</script>
